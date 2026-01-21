@@ -1,26 +1,23 @@
-from flask import Flask
+"""
+Bean There Coffee Co. - Sales Dashboard
+A Flask web application for viewing coffee shop sales data.
+"""
 
-# Create the Flask application
-app = Flask(__name__)
-
-# Define a route - what happens when someone visits "/"
-@app.route("/")
-def home():
-    return "Welcome to Bean There Coffee Co. Dashboard!"
-
-# Run the app
-if __name__ == "__main__":
-    app.run(debug=True)
-   from flask import Flask, render_template
+from flask import Flask, render_template, jsonify
 import csv
 import os
 
 app = Flask(__name__)
 
+
 def load_sales_data():
     """Load all CSV files from the data directory."""
     all_sales = []
     data_dir = "data"
+
+    # Check if data directory exists
+    if not os.path.exists(data_dir):
+        return []
 
     # Get all CSV files
     for filename in sorted(os.listdir(data_dir)):
@@ -46,6 +43,7 @@ def load_sales_data():
 
     return all_sales
 
+
 def calculate_summary(all_sales):
     """Calculate summary statistics from sales data."""
     total_revenue = 0
@@ -63,6 +61,16 @@ def calculate_summary(all_sales):
             item_totals[item_name]["quantity"] += sale["quantity"]
             item_totals[item_name]["revenue"] += sale["revenue"]
 
+    # Handle empty data case
+    if not item_totals:
+        return {
+            "total_revenue": 0,
+            "total_items": 0,
+            "item_totals": {},
+            "best_seller": "N/A",
+            "best_seller_qty": 0
+        }
+
     # Find best seller
     best_seller = max(item_totals.items(), key=lambda x: x[1]["quantity"])
 
@@ -74,13 +82,14 @@ def calculate_summary(all_sales):
         "best_seller_qty": best_seller[1]["quantity"]
     }
 
+
 @app.route("/")
 def home():
+    """Render the main dashboard page."""
     sales_data = load_sales_data()
     summary = calculate_summary(sales_data)
     return render_template("dashboard.html", sales=sales_data, summary=summary)
-from flask import Flask, render_template, jsonify
-# ... (add jsonify to the import at the top)
+
 
 @app.route("/api/summary")
 def api_summary():
@@ -89,11 +98,13 @@ def api_summary():
     summary = calculate_summary(sales_data)
     return jsonify(summary)
 
+
 @app.route("/api/sales")
 def api_sales():
     """Return all sales data as JSON."""
     sales_data = load_sales_data()
     return jsonify(sales_data)
+
+
 if __name__ == "__main__":
     app.run(debug=True)
-
