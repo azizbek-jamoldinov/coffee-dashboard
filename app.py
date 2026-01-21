@@ -79,7 +79,21 @@ def home():
     sales_data = load_sales_data()
     summary = calculate_summary(sales_data)
     return render_template("dashboard.html", sales=sales_data, summary=summary)
+from flask import Flask, render_template, jsonify
+# ... (add jsonify to the import at the top)
 
+@app.route("/api/summary")
+def api_summary():
+    """Return summary data as JSON."""
+    sales_data = load_sales_data()
+    summary = calculate_summary(sales_data)
+    return jsonify(summary)
+
+@app.route("/api/sales")
+def api_sales():
+    """Return all sales data as JSON."""
+    sales_data = load_sales_data()
+    return jsonify(sales_data)
 if __name__ == "__main__":
     app.run(debug=True)
-     
+
