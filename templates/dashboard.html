@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bean There Coffee Co. - Sales Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Bean There Coffee Co.</h1>
+        <p>Weekly Sales Dashboard</p>
+    </header>
+
+    <main>
+        <section class="summary-cards">
+            <div class="card">
+                <h3>Total Revenue</h3>
+                <p class="big-number">${{ "%.2f"|format(summary.total_revenue) }}</p>
+            </div>
+            <div class="card">
+                <h3>Items Sold</h3>
+                <p class="big-number">{{ summary.total_items }}</p>
+            </div>
+            <div class="card">
+                <h3>Best Seller</h3>
+                <p class="big-number">{{ summary.best_seller }}</p>
+                <p class="subtitle">{{ summary.best_seller_qty }} units</p>
+            </div>
+        </section>
+
+        <section class="item-breakdown">
+            <h2>Sales by Item</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Total Quantity</th>
+                        <th>Total Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item, data in summary.item_totals.items() %}
+                    <tr>
+                        <td>{{ item }}</td>
+                        <td>{{ data.quantity }}</td>
+                        <td>${{ "%.2f"|format(data.revenue) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="daily-breakdown">
+            <h2>Daily Breakdown</h2>
+            {% for day_data in sales %}
+            <details>
+                <summary>{{ day_data.day }}</summary>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in day_data.sales %}
+                        <tr>
+                            <td>{{ sale.item }}</td>
+                            <td>{{ sale.quantity }}</td>
+                            <td>${{ "%.2f"|format(sale.price) }}</td>
+                            <td>${{ "%.2f"|format(sale.revenue) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </details>
+            {% endfor %}
+        </section>
+    </main>
+
+    <footer>
+        <p>Built with Python and Flask</p>
+    </footer>
+</body>
+</html>
